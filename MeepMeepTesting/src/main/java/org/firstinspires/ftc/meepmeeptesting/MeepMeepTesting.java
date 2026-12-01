@@ -22,11 +22,25 @@ public final class MeepMeepTesting {
                 .setDimensions(18, 18)
                 .build();
 
-        // Independent copy of RoadRunnerAuto's starter path; edit previews here.
-        robot.runAction(robot.getDrive().actionBuilder(new Pose2d(0, 0, 0))
-                .strafeTo(new Vector2d(24, 0))
+        // Heading points out the FRONT (intake); the REAR shooter faces heading + pi.
+        // Blue-side diagonal counterpart: (x, y) -> (-x, -y), heading + 180 degrees.
+        // The rear already faces the blue hive at the reflected starting pose.
+        Pose2d startPose = new Pose2d(-59, 12, Math.toRadians(180));
+        Vector2d pickup = new Vector2d(-59, 60);
+        Vector2d shootingPosition = new Vector2d(52, 40);
+        // Front faces right horizontally; rear shooter faces left.
+        double shootingHeading = Math.toRadians(0);
+
+        robot.runAction(robot.getDrive().actionBuilder(startPose)
+                // Preview the first shot without moving or running any mechanisms.
                 .waitSeconds(1)
-                .strafeTo(new Vector2d(0, 0))
+                // Keep the intake facing west; approach, then drive into the pollen.
+                .strafeTo(new Vector2d(-50, 60))
+                .strafeTo(pickup)
+                .waitSeconds(1)
+                // Cross above the central structure and finish at exactly 0 degrees.
+                .strafeToLinearHeading(shootingPosition, shootingHeading)
+                .waitSeconds(1)
                 .build());
 
         meepMeep.setBackground(loadFieldBackground())
