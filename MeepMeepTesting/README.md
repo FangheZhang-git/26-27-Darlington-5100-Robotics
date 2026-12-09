@@ -24,14 +24,13 @@ Compile without opening a window:
 
 ## Edit the preview
 
-The blue-side preview is the diagonal counterpart of the red route: positions
-map from `(x, y)` to `(-x, -y)` and headings rotate by `180°`.
-It starts at `(-59, 12, 180°)`, with the rear shooter facing the blue hive.
-It pauses for the initial shot, keeps the front intake facing west at `180°`,
-drives through `(-50, 60)` into the top-left pickup at `(-59, 60)`, and pauses.
-It then crosses above the central structure to the right shooting position
-`(52, 40)` at exactly `0°` (front right, rear shooter left), and
-pauses again. All pauses are visual placeholders; no mechanism actions run.
+The preview follows the `flower` autonomous route, starting at
+`(-59, 12, 180°)`. After the initial shot it approaches `(-40, 60)`, pauses
+for the flower bar to lower, and intakes through `(-59, 60)`. It pauses for
+pickup and raising the bar, then crosses through `(-33, 48)`, turns to `0°`
+at `(41, 45)`, and drives through `(40, 8)` to shoot at `(56, 8)`.
+Shooting pauses show the 3-second feed interval; hardware-dependent flywheel
+spin-up time is omitted. Bar settling pauses are 0.5 seconds. No mechanisms run.
 Edit the action builder in this module to try other paths. Positions are inches;
 angles passed to Road Runner are radians.
 The background is the user-supplied BIOBUZZ image bundled at
@@ -48,4 +47,4 @@ simulation timing is approximate. It does not simulate mechanisms or traction.
 
 Paths are independent copies: changes here do not update autonomous or tuning
 code, and changes to robot paths are not automatically reflected here.
-The matching robot route is enabled as `Blue Hive Auto` in the Driver Station.
+The matching robot route is enabled as `flower` in the Driver Station.

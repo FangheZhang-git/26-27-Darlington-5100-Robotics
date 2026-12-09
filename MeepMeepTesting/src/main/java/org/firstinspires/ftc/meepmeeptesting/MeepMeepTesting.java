@@ -22,25 +22,34 @@ public final class MeepMeepTesting {
                 .setDimensions(18, 18)
                 .build();
 
-        // Heading points out the FRONT (intake); the REAR shooter faces heading + pi.
-        // Blue-side diagonal counterpart: (x, y) -> (-x, -y), heading + 180 degrees.
-        // The rear already faces the blue hive at the reflected starting pose.
+        // Match flower.java: front intake follows heading; rear shooter faces heading + pi.
         Pose2d startPose = new Pose2d(-59, 12, Math.toRadians(180));
-        Vector2d pickup = new Vector2d(-59, 60);
-        Vector2d shootingPosition = new Vector2d(52, 40);
-        // Front faces right horizontally; rear shooter faces left.
-        double shootingHeading = Math.toRadians(0);
+        // Shooting readiness depends on hardware; preview only the 3-second feed interval.
+        double shootPreviewSeconds = 3.0;
+        double flowerSettleSeconds = 0.5;
 
         robot.runAction(robot.getDrive().actionBuilder(startPose)
-                // Preview the first shot without moving or running any mechanisms.
+                // Initial shot, then the same pause as the robot auto.
+                .waitSeconds(shootPreviewSeconds)
                 .waitSeconds(1)
-                // Keep the intake facing west; approach, then drive into the pollen.
-                .strafeTo(new Vector2d(-50, 60))
-                .strafeTo(pickup)
+                .strafeToLinearHeading(new Vector2d(-23, 48), Math.toRadians(90))
+                //add bar down action
+
+                .waitSeconds(flowerSettleSeconds)
+                //add intake action while moving
+                .strafeTo(new Vector2d(-23, 60))
                 .waitSeconds(1)
-                // Cross above the central structure and finish at exactly 0 degrees.
-                .strafeToLinearHeading(shootingPosition, shootingHeading)
+                //finish intaking
+
+                .waitSeconds(flowerSettleSeconds)
+                .strafeTo(new Vector2d(-23, 48))
+                //raise the bar while moving
+                .strafeToLinearHeading(new Vector2d(41, 45), Math.toRadians(0))
+                .strafeTo(new Vector2d(40, 8))
                 .waitSeconds(1)
+                .strafeTo(new Vector2d(56, 8))
+                // Shoot from the opposite side.
+                .waitSeconds(shootPreviewSeconds)
                 .build());
 
         meepMeep.setBackground(loadFieldBackground())
