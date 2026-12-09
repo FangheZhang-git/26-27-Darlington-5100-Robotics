@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 /** Robot-centric drive, fixed intake and encoder-regulated shooter RPM, and two-position gate. */
@@ -14,13 +15,18 @@ public final class RobotTeleOp extends LinearOpMode {
     private static final double INTAKE_REVERSE_POWER = 0.60;
     private static final double GATE_OPEN_POSITION = 0.554;
     private static final double GATE_CLOSED_POSITION = 0.0;
+    private static final double FLOWER_POSITION_STEP = 0.01;
 
     @Override
     public void runOpMode() {
         RobotHardware robot = new RobotHardware(hardwareMap);
         try {
+            Servo flower = hardwareMap.get(Servo.class, "flower");
+            double flowerPosition = 0.5; //0.1 down
+            flower.setPosition(flowerPosition);
             telemetry.addLine("5100 ready. Robot-centric: forward follows the robot front.");
             telemetry.addLine("Driver 1: left stick move | right stick turn");
+            telemetry.addLine("Driver 1 flower: up 0.5 | down 0.1 | left +0.01 | right -0.01 (0-1)");
             telemetry.addLine("Driver 2: LT intake 80% | LB reverse 60% | RT shooter (starts at 1630 wheel RPM)");
             telemetry.addLine("Driver 2: up/down shooter +/-50 RPM (0-2600) | Circle/B open gate | Triangle/Y close gate");
             telemetry.addLine("Driver 1: hold Circle/B to stop all motors.");
@@ -31,9 +37,14 @@ public final class RobotTeleOp extends LinearOpMode {
 
             boolean upWasPressed = gamepad2.dpad_up;
             boolean downWasPressed = gamepad2.dpad_down;
+            boolean flowerUpWasPressed = gamepad1.dpad_up;
+            boolean flowerDownWasPressed = gamepad1.dpad_down;
+            boolean flowerLeftWasPressed = gamepad1.dpad_left;
+            boolean flowerRightWasPressed = gamepad1.dpad_right;
             int shooterRpm = ShooterSettings.INITIAL_RPM;
             // A servo has no actual-position feedback. Track only the last command.
             double gatePosition = Double.NaN;
+            gatePosition = 0;
             ElapsedTime loopTimer = new ElapsedTime();
             ElapsedTime telemetryTimer = new ElapsedTime();
             telemetry.setMsTransmissionInterval(100);
@@ -53,6 +64,33 @@ public final class RobotTeleOp extends LinearOpMode {
                 }
                 upWasPressed = upPressed;
                 downWasPressed = downPressed;
+
+                boolean flowerUpPressed = gamepad1.dpad_up;
+                boolean flowerDownPressed = gamepad1.dpad_down;
+                boolean flowerLeftPressed = gamepad1.dpad_left;
+                boolean flowerRightPressed = gamepad1.dpad_right;
+                // Hold keeps the current position; adjust once per new D-pad press.
+                int flowerButtonsPressed = (flowerUpPressed ? 1 : 0) + (flowerDownPressed ? 1 : 0)
+                        + (flowerLeftPressed ? 1 : 0) + (flowerRightPressed ? 1 : 0);
+                if (!stopHeld && flowerButtonsPressed == 1) {
+                    if (flowerUpPressed && !flowerUpWasPressed) {
+                        flowerPosition = 0.5;
+                        flower.setPosition(flowerPosition);
+                    } else if (flowerDownPressed && !flowerDownWasPressed) {
+                        flowerPosition = 0.1;
+                        flower.setPosition(flowerPosition);
+                    } else if (flowerLeftPressed && !flowerLeftWasPressed) {
+                        flowerPosition = Math.min(1.0, flowerPosition + FLOWER_POSITION_STEP);
+                        flower.setPosition(flowerPosition);
+                    } else if (flowerRightPressed && !flowerRightWasPressed) {
+                        flowerPosition = Math.max(0.0, flowerPosition - FLOWER_POSITION_STEP);
+                        flower.setPosition(flowerPosition);
+                    }
+                }
+                flowerUpWasPressed = flowerUpPressed;
+                flowerDownWasPressed = flowerDownPressed;
+                flowerLeftWasPressed = flowerLeftPressed;
+                flowerRightWasPressed = flowerRightPressed;
 
                 if (stopHeld) {
                     robot.stopAll();
@@ -83,6 +121,8 @@ public final class RobotTeleOp extends LinearOpMode {
                     telemetryTimer.reset();
                     telemetry.addData("Mode", stopHeld ? "Motors stopped (B held)" : "Robot-centric / 100% drive");
                     telemetry.addLine("Driver 1: sticks drive | Circle/B stops motors");
+                    telemetry.addLine("Driver 1 flower: up 0.5 | down 0.1 | left +0.01 | right -0.01");
+                    telemetry.addData("Flower position", "%.2f", flowerPosition);
                     telemetry.addData("IMU heading (info only)", "%.1f degrees", Math.toDegrees(robot.headingRadians()));
                     telemetry.addData("LF / RF", "%.2f / %.2f", robot.leftFront.getPower(), robot.rightFront.getPower());
                     telemetry.addData("LB / RB", "%.2f / %.2f", robot.leftBack.getPower(), robot.rightBack.getPower());

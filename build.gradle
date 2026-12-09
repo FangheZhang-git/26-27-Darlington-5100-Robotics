@@ -20,6 +20,9 @@ plugins {
 // This is now required because aapt2 has to be downloaded from the
 // google() repository beginning with version 3.2 of the Android Gradle Plugin
 allprojects {
+    // Keep generated outputs local when the project is stored in iCloud Documents.
+    layout.buildDirectory.set(layout.projectDirectory.dir('build.nosync'))
+
     repositories {
         mavenCentral()
         google()

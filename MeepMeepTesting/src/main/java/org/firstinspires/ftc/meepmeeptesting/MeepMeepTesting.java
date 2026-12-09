@@ -22,11 +22,34 @@ public final class MeepMeepTesting {
                 .setDimensions(18, 18)
                 .build();
 
-        // Independent copy of RoadRunnerAuto's starter path; edit previews here.
-        robot.runAction(robot.getDrive().actionBuilder(new Pose2d(0, 0, 0))
-                .strafeTo(new Vector2d(24, 0))
+        // Match flower.java: front intake follows heading; rear shooter faces heading + pi.
+        Pose2d startPose = new Pose2d(-59, 12, Math.toRadians(180));
+        // Shooting readiness depends on hardware; preview only the 3-second feed interval.
+        double shootPreviewSeconds = 3.0;
+        double flowerSettleSeconds = 0.5;
+
+        robot.runAction(robot.getDrive().actionBuilder(startPose)
+                // Initial shot, then the same pause as the robot auto.
+                .waitSeconds(shootPreviewSeconds)
                 .waitSeconds(1)
-                .strafeTo(new Vector2d(0, 0))
+                .strafeToLinearHeading(new Vector2d(-23, 48), Math.toRadians(90))
+                //add bar down action
+
+                .waitSeconds(flowerSettleSeconds)
+                //add intake action while moving
+                .strafeTo(new Vector2d(-23, 60))
+                .waitSeconds(1)
+                //finish intaking
+
+                .waitSeconds(flowerSettleSeconds)
+                .strafeTo(new Vector2d(-23, 48))
+                //raise the bar while moving
+                .strafeToLinearHeading(new Vector2d(41, 45), Math.toRadians(0))
+                .strafeTo(new Vector2d(40, 8))
+                .waitSeconds(1)
+                .strafeTo(new Vector2d(56, 8))
+                // Shoot from the opposite side.
+                .waitSeconds(shootPreviewSeconds)
                 .build());
 
         meepMeep.setBackground(loadFieldBackground())
