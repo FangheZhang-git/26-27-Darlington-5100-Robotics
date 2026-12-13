@@ -24,14 +24,13 @@ Compile without opening a window:
 
 ## Edit the preview
 
-The preview follows the `flower` autonomous route, starting at
-`(-59, 12, 180°)`. After the initial shot it approaches `(-40, 60)`, pauses
-for the flower bar to lower, and intakes through `(-59, 60)`. It pauses for
-pickup and raising the bar, then crosses through `(-33, 48)`, turns to `0°`
-at `(41, 45)`, and drives through `(40, 8)` to shoot at `(56, 8)`.
-Shooting pauses show the 3-second feed interval; hardware-dependent flywheel
-spin-up time is omitted. Bar settling pauses are 0.5 seconds. No mechanisms run.
-Edit the action builder in this module to try other paths. Positions are inches;
+The preview copies **Blue Hive Auto** from `TeamCode`'s `RoadRunnerAuto.java`.
+It starts at `(-59, 12, 180°)`, pauses to shoot, drives through `(-40, 60)`
+and `(-59, 60)` for pickup, then travels through `(-33, 48)`, `(41, 45, 0°)`,
+and `(40, 8)` before shooting at `(56, 8)`. The three 1-second pauses match
+the robot route. Each shot previews the 3-second feed interval; hardware-dependent
+flywheel spin-up time is omitted. Intake and gate actions are not simulated.
+Edit the action builder in this module to try a path. Positions are inches;
 angles passed to Road Runner are radians.
 The background is the user-supplied BIOBUZZ image bundled at
 `src/main/resources/fields/biobuzz.png`. It keeps its original orientation and
@@ -47,4 +46,3 @@ simulation timing is approximate. It does not simulate mechanisms or traction.
 
 Paths are independent copies: changes here do not update autonomous or tuning
 code, and changes to robot paths are not automatically reflected here.
-The matching robot route is enabled as `flower` in the Driver Station.

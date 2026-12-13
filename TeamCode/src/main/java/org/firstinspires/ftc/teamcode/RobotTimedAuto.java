@@ -7,8 +7,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 /** Timed shooting followed by a short robot-relative retreat. */
 @Autonomous(name = "5100 Shoot and Back Up", group = "5100")
 public final class RobotTimedAuto extends LinearOpMode {
+    private static final long START_DELAY_MS = 6000;
     private static final int AUTO_SHOOTER_RPM = 1630;
-    private static final double SHOOT_SECONDS = 20.0;
+    private static final double SHOOT_SECONDS = 18.0;
     private static final double INTAKE_START_SECONDS = 5.0;
     private static final double BACK_UP_SECONDS = 0.5;
     private static final double INTAKE_POWER = 0.80;
@@ -21,11 +22,16 @@ public final class RobotTimedAuto extends LinearOpMode {
             robot.stopAll();
             telemetry.addLine("INIT: motors stopped. Press START to begin.");
             telemetry.addData("Shooter target (wheel RPM)", AUTO_SHOOTER_RPM);
-            telemetry.addLine("0-5 s: shooter | 5-20 s: shooter + intake 80% (forward)");
+            telemetry.addLine("Wait 6 s, then 0-5 s: shooter | 5-20 s: shooter + intake 80% (forward)");
             telemetry.addLine("Then back up at 100% for 0.5 s, then remain stopped.");
             telemetry.addLine("Position the height gate before starting; auto does not move it.");
             telemetry.update();
             waitForStart();
+            if (isStopRequested()) return;
+
+            telemetry.addData("Stage", "Waiting 6 seconds before shooter spin-up");
+            telemetry.update();
+            sleep(START_DELAY_MS);
             if (isStopRequested()) return;
 
             ElapsedTime stageTimer = new ElapsedTime();

@@ -22,33 +22,22 @@ public final class MeepMeepTesting {
                 .setDimensions(18, 18)
                 .build();
 
-        // Match flower.java: front intake follows heading; rear shooter faces heading + pi.
+        // Copy of Blue Hive Auto in RoadRunnerAuto.java; headings follow the front intake.
         Pose2d startPose = new Pose2d(-59, 12, Math.toRadians(180));
-        // Shooting readiness depends on hardware; preview only the 3-second feed interval.
+        // Preview the feed interval only; flywheel readiness depends on robot hardware.
         double shootPreviewSeconds = 3.0;
-        double flowerSettleSeconds = 0.5;
-
         robot.runAction(robot.getDrive().actionBuilder(startPose)
-                // Initial shot, then the same pause as the robot auto.
                 .waitSeconds(shootPreviewSeconds)
                 .waitSeconds(1)
-                .strafeToLinearHeading(new Vector2d(-23, 48), Math.toRadians(90))
-                //add bar down action
-
-                .waitSeconds(flowerSettleSeconds)
-                //add intake action while moving
-                .strafeTo(new Vector2d(-23, 60))
+                .strafeTo(new Vector2d(-40, 60))
+                // Intake runs on the robot during this pickup segment.
+                .strafeTo(new Vector2d(-59, 60))
                 .waitSeconds(1)
-                //finish intaking
-
-                .waitSeconds(flowerSettleSeconds)
-                .strafeTo(new Vector2d(-23, 48))
-                //raise the bar while moving
-                .strafeToLinearHeading(new Vector2d(41, 45), Math.toRadians(0))
-                .strafeTo(new Vector2d(40, 8))
+                .strafeTo(new Vector2d(-33, 48))
+                .strafeToLinearHeading(new Vector2d(35, 45), Math.toRadians(0))
+                .strafeTo(new Vector2d(35, 8))
                 .waitSeconds(1)
                 .strafeTo(new Vector2d(56, 8))
-                // Shoot from the opposite side.
                 .waitSeconds(shootPreviewSeconds)
                 .build());
 

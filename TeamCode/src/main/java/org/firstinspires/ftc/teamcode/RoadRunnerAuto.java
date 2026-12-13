@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 /** Blue-side autonomous route with shooting and intake pickup. */
 @Autonomous(name = "Blue Hive Auto", group = "5100")
 public final class RoadRunnerAuto extends LinearOpMode {
-    private static final int AUTO_SHOOTER_RPM = 1630;
+    private static final int AUTO_SHOOTER_RPM = 1715;
     private static final double SHOOTER_SPIN_UP_TIMEOUT_SECONDS = 5.0;
     private static final double SHOOT_FEED_SECONDS = 3.0;
     private static final double INTAKE_PICKUP_POWER = 0.80;
@@ -38,28 +38,29 @@ public final class RoadRunnerAuto extends LinearOpMode {
             if (isStopRequested()) return;
             // Field positions in inches; headings in radians, positive counterclockwise.
             Actions.runBlocking(drive.actionBuilder(startPose)
-
-                    //add initial shooting actions
+                    //initial shooting
                     .stopAndAdd(shoot(robot))
                     .waitSeconds(1)
 
-
-                    .strafeTo(new Vector2d(-40, 60))
-                    //add intake action, happening while moving
+                    //intake
+                    .strafeTo(new Vector2d(-50, 60))//60
                     .stopAndAdd(new InstantAction(() -> robot.setIntakePower(INTAKE_PICKUP_POWER)))
                     .strafeTo(new Vector2d(-59, 60))
                     .waitSeconds(1)
                     .stopAndAdd(new InstantAction(() -> robot.setIntakePower(0)))
 
-
+//----------------------------------Second shoot-------------------------------------------------------
                     .strafeTo(new Vector2d(-33, 48))
-                    .strafeToLinearHeading(new Vector2d(41, 45), Math.toRadians(0))
-                    .strafeTo(new Vector2d(40,8))
-                    .waitSeconds(1)
+                    .strafeToLinearHeading(new Vector2d(28, 45), Math.toRadians(0))
+                    .strafeTo(new Vector2d(28,8))
+                    //.waitSeconds(1)
                     .strafeTo(new Vector2d(56, 8))
-
                     //add shooting actions
                     .stopAndAdd(shoot(robot))
+//-------------------------------------------------------------------------------------------
+                    //parking
+                    .strafeTo(new Vector2d(29, 8))
+                    .strafeTo(new Vector2d(29,60))
 
                     .build());
         } finally {
